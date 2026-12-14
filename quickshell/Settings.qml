@@ -125,8 +125,10 @@ Singleton {
             // pcall — у старой сборки плагина этих ключей нет, файл не должен ломаться.
             // (Новый плагин рисует стекло по описаниям от GlassSurface — там стиль уже учтён;
             //  эти ключи нужны запасному режиму «стекло по альфе слоя».)
-            + (layerGlass ? "pcall(hl.config, { plugin = { liquid_glass = { layer_refraction = " + (glassStyle === "blur" ? "0" : "44")
-                + ", layer_dispersion = " + (glassStyle === "blur" ? "0" : "0.12") + " } } })\n" : "")
+            // Ключи плагина — только если он загружен: иначе Hyprland пишет «unknown config key».
+            + (layerGlass ? "for _, p in ipairs(hl.get_loaded_plugins()) do if p.name == \"liquid-glass\" then "
+                + "hl.config({ plugin = { liquid_glass = { layer_refraction = " + (glassStyle === "blur" ? "0" : "44")
+                + ", layer_dispersion = " + (glassStyle === "blur" ? "0" : "0.12") + " } } }) end end\n" : "")
             + (winOpaqueApps.trim() ? "hl.window_rule({ name = \"shell-opaque\", match = { class = \"^(" + winOpaqueApps.trim().replace(/\\/g, "\\\\").replace(/"/g, "") + ")$\" }, opaque = true })\n" : "");
     }
     property bool hyprReady: false

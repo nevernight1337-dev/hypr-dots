@@ -70,13 +70,13 @@ Then log in to **Hyprland (uwsm-managed)**.
 
 ## Optional: compositor plugin
 
-[hypr-liquid-glass](#) *(link coming)* is a Hyprland plugin that draws the liquid glass inside the compositor:
+[hypr-liquid-glass](https://github.com/nevernight1337-dev/hypr-liquid-glass) is a Hyprland plugin that draws the liquid glass inside the compositor:
 
 - the glass is live, with no screenshots of the screen;
 - it shows up in OBS and screen sharing;
 - the notification wave bends windows *under* the shell.
 
-`hyprland.lua` loads it from `~/src/hypr-liquid-glass/liquid-glass.so` if the file exists. Otherwise everything still works.
+Build it into `~/src/hypr-liquid-glass` (see its README): `hyprland.lua` loads `~/src/hypr-liquid-glass/liquid-glass.so` if the file exists. Otherwise everything still works.
 
 ## LyrX lyrics (optional)
 

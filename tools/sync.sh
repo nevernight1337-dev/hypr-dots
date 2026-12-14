@@ -17,7 +17,10 @@ for f in qs-run hypr-wall shot; do cp "$HOME/.local/bin/$f" "$R/bin/$f"; done
 cp "$HOME/.local/share/kio/servicemenus/quickshell-shelf.desktop" "$R/kio/"
 
 # Проверка на личное: имя пользователя, домашняя папка, адреса.
-if grep -rnIE "$(id -un)|/run/media|$HOME" "$R" --exclude-dir=.git --exclude=sync.sh; then
+# Публичный ник (git user.name) содержит имя пользователя — его строки не считаем утечкой.
+nick=$(git -C "$R" config user.name || true)
+if grep -rnIE "$(id -un)|/run/media|$HOME" "$R" --exclude-dir=.git --exclude=sync.sh \
+    | { if [ -n "$nick" ]; then grep -vF "$nick"; else cat; fi; } | grep .; then
     echo "!!! выше — личные данные, уберите перед коммитом" >&2
     exit 1
 fi
