@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=all/all;
+Actions=shelfAdd;
+X-KDE-Priority=TopLevel
+
+[Desktop Action shelfAdd]
+Name=Put on shelf
+Name[ru]=Положить на полку
+Icon=bookmark-new
+Exec=sh -c 'for f in "$@"; do qs ipc call shelf add "$f"; done' sh %F

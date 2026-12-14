@@ -1,0 +1,21 @@
+# Переменные только для сеанса Hyprland (uwsm читает этот файл до запуска;
+# при обычном входе их выставляет блок «окружение» в hyprland.lua).
+
+# NVIDIA — раскомментируйте, если видеокарта NVIDIA
+# export LIBVA_DRIVER_NAME=nvidia
+# export __GLX_VENDOR_LIBRARY_NAME=nvidia
+# export NVD_BACKEND=direct
+
+# Qt-приложения берут тему, шрифты и иконки из настроек KDE (kdeglobals).
+# Без KDE поставьте qt6ct и замените на: export QT_QPA_PLATFORMTHEME=qt6ct
+export QT_QPA_PLATFORMTHEME=kde
+export QT_QPA_PLATFORM="wayland;xcb"
+export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+
+# Electron и Firefox — нативно на Wayland
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+export MOZ_ENABLE_WAYLAND=1
+
+# Курсор
+export XCURSOR_THEME=breeze_cursors
+export XCURSOR_SIZE=24

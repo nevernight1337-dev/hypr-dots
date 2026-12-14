@@ -1,0 +1,43 @@
+#!/bin/sh
+# Обои Hyprland через awww.
+#   hypr-wall <картинка>   — поставить (с анимацией) и запомнить
+#   hypr-wall --restore    — вернуть сохранённые (при запуске сеанса)
+#   hypr-wall --pick       — выбрать файл в диалоге
+# Картинка копируется в ~/.local/share/hypr-wall/, чтобы обои не пропадали,
+# когда флешка с оригиналом не подключена.
+set -e
+DIR="$HOME/.local/share/hypr-wall"
+STATE="$DIR/current"
+mkdir -p "$DIR"
+
+wait_daemon() {
+    for _ in $(seq 50); do awww query >/dev/null 2>&1 && return 0; sleep 0.1; done
+    return 1
+}
+
+apply() {
+    wait_daemon
+    # Вид перехода выбирается в настройках (файл transition): grow, wave, fade, outer…
+    tr=$(cat "$DIR/transition" 2>/dev/null || echo grow)
+    awww img "$1" --transition-type "$tr" --transition-pos 0.5,0.5 \
+        --transition-duration 1.2 --transition-fps 120 --transition-bezier .25,1,.5,1
+}
+
+case "$1" in
+    --restore)
+        [ -f "$STATE" ] && apply "$(cat "$STATE")" ;;
+    --pick)
+        f=$(zenity --file-selection --title="Обои" --file-filter="Картинки | *.jpg *.jpeg *.png *.webp *.gif" 2>/dev/null \
+            || kdialog --getopenfilename "$HOME" "image/jpeg image/png image/webp image/gif" 2>/dev/null) || exit 0
+        exec "$0" "$f" ;;
+    ""|-h|--help)
+        sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *)
+        src=$(realpath "$1")
+        ext="${src##*.}"
+        dst="$DIR/wallpaper.$ext"
+        [ "$src" = "$dst" ] || { rm -f "$DIR"/wallpaper.*; cp "$src" "$dst"; }
+        echo "$dst" > "$STATE"
+        echo "$src" > "$DIR/source"     # откуда взяты — чтобы настройки подсветили выбранные
+        apply "$dst" ;;
+esac

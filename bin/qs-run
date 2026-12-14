@@ -1,0 +1,34 @@
+#!/bin/sh
+# Запуск оболочки Quickshell со «страховкой»: если она упала или закрылась сама,
+# через секунду поднимается снова. Вывод ошибок (Qt пишет туда фатальные ошибки Wayland,
+# которых нет в логе Quickshell) копится в ~/.cache/quickshell/stderr.log.
+# Остановить совсем: pkill -x qs-run (затем qs kill).
+log="$HOME/.cache/quickshell/stderr.log"
+mkdir -p "$(dirname "$log")"
+fails=0
+while :; do
+    # Стекло оболочки рисует плагин Hyprland, если он загружен и умеет стекло под слоями
+    # (layer_glass есть в сборках после 12.12.2026). Иначе оболочка собирает фон сама.
+    if hyprctl eval 'hl.config({ plugin = { liquid_glass = { layer_glass = true } } })' 2>/dev/null | grep -qx ok; then
+        export QS_LAYER_GLASS=1
+    else
+        unset QS_LAYER_GLASS
+    fi
+    start=$(date +%s)
+    echo "=== $(date '+%F %T') запуск" >> "$log"
+    qs >> "$log" 2>&1
+    code=$?
+    echo "=== $(date '+%F %T') вышла с кодом $code" >> "$log"
+    # «qs kill» или перезапуск из настроек запускает новую копию сам — тогда не дублируем.
+    sleep 1
+    if timeout 3 qs list 2>/dev/null | grep -q '^Instance'; then exit 0; fi
+    # Падает сразу и раз за разом (сломан конфиг) — не крутимся бесконечно.
+    if [ $(( $(date +%s) - start )) -lt 5 ]; then fails=$((fails + 1)); else fails=0; fi
+    if [ $fails -ge 5 ]; then
+        case "${LC_MESSAGES:-$LANG}" in
+            ru*) notify-send -u critical "Оболочка не запускается" "Смотри ~/.cache/quickshell/stderr.log" ;;
+            *)   notify-send -u critical "The shell keeps crashing" "See ~/.cache/quickshell/stderr.log" ;;
+        esac
+        exit 1
+    fi
+done

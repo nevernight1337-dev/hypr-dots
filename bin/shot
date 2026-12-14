@@ -1,0 +1,39 @@
+#!/bin/sh
+# Снимки экрана с «замораживанием», как в KDE: в момент нажатия экран застывает
+# (hyprpicker рисует поверх неподвижный кадр), и то, что было открыто — панель острова,
+# меню, подсказка, — остаётся на снимке, даже если от нажатия оно закроется под кадром.
+#   shot          — область → в буфер (Super+Shift+S)
+#   shot edit     — область → редактор satty (Print)
+#   shot screen   — весь экран → редактор satty (Shift+Print)
+# Снимки ещё и сохраняются в «Изображения»/Скриншоты (папка по XDG).
+mode=${1:-area}
+dir="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Скриншоты"
+mkdir -p "$dir"
+file="$dir/Снимок $(date '+%Y-%m-%d %H-%M-%S').png"
+
+# Курсор на NVIDIA рисуется программно и попадает в снимок — прячем его на время захвата.
+cursor() { hyprctl eval "hl.config({ cursor = { invisible = $1 } })" >/dev/null 2>&1; }
+
+# Заморозка: hyprpicker без лупы и прицела показывает застывший экран.
+cursor true
+hyprpicker -r -z -d -q >/dev/null 2>&1 &
+freeze=$!
+trap 'kill $freeze 2>/dev/null; cursor false' EXIT
+sleep 0.15
+cursor false
+
+if [ "$mode" = screen ]; then
+    cursor true; grim "$file" || exit 1
+else
+    geo=$(slurp -d -b 00000055 -c ffffffcc -s 00000000 -w 2) || exit 1   # Esc — отмена
+    cursor true; sleep 0.03; grim -g "$geo" "$file" || exit 1
+fi
+cursor false
+kill $freeze 2>/dev/null
+
+if [ "$mode" = area ]; then
+    wl-copy --type image/png < "$file"
+    notify-send -a "Снимок экрана" -i "$file" "Снимок скопирован" "Сохранён в Изображения/Скриншоты"
+else
+    satty --filename "$file" --copy-command wl-copy --output-filename "$file"
+fi
